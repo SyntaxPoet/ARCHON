@@ -1,0 +1,290 @@
+'use client'
+
+import { useState } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
+import { FileText, Copy, Heart, Share2, Play, Timer, Eye, Loader2, Scroll, Download } from 'lucide-react'
+import toast from 'react-hot-toast'
+import { SCRIPT_TEMPLATES, SCRIPT_CATEGORIES, PLATFORMS, NICHES, ScriptTemplate, GeneratedScript } from '@/lib/scriptTemplates'
+
+interface ContentIdea {
+  title: string
+  description: string
+  platform: string
+  hashtags: string[]
+  viralPotential: number
+  engagementTips: string[]
+}
+
+const SAMPLE_IDEAS: ContentIdea[] = [
+  {
+    title: "24-Hour Food Challenge Transformation",
+    description: "Document eating only foods of one color for 24 hours and show the surprising health effects. Start with purple foods (eggplant, grapes, purple rice) and track energy levels.",
+    platform: "TikTok",
+    hashtags: ["#FoodChallenge", "#24HourChallenge", "#HealthyEating", "#ColorDiet", "#Transformation"],
+    viralPotential: 87,
+    engagementTips: [
+      "Film time-lapse of meal prep",
+      "Show before/after energy levels",
+      "Include nutritionist reaction",
+      "Create suspense with countdown timer"
+    ]
+  },
+  {
+    title: "AI vs Human: Drawing Challenge",
+    description: "Challenge an AI art generator to recreate your drawing in real-time. Show both processes side by side and let viewers vote on the winner.",
+    platform: "Instagram",
+    hashtags: ["#AIvsHuman", "#ArtChallenge", "#DrawingSkills", "#TechTrends", "#CreativeAI"],
+    viralPotential: 92,
+    engagementTips: [
+      "Split screen comparison video",
+      "Ask audience to vote in comments",
+      "Show technique differences",
+      "Reveal winner dramatically"
+    ]
+  },
+  {
+    title: "Stranger Compliment Chain Reaction",
+    description: "Start a chain reaction by giving genuine compliments to strangers and filming their reactions. Challenge viewers to continue the chain in their city.",
+    platform: "YouTube",
+    hashtags: ["#KindnessChain", "#ComplimentChallenge", "#SpreadLove", "#SocialExperiment", "#PositiveVibes"],
+    viralPotential: 94,
+    engagementTips: [
+      "Capture genuine emotional reactions",
+      "Show the ripple effect",
+      "Include diverse age groups",
+      "Add uplifting background music"
+    ]
+  }
+]
+
+const PLATFORMS = ['TikTok', 'Instagram', 'YouTube', 'Twitter', 'All Platforms']
+const NICHES = [
+  'Lifestyle', 'Fitness', 'Comedy', 'Educational', 'Food', 'Travel', 'Tech', 'Fashion', 
+  'DIY', 'Dance', 'Music', 'Art', 'Gaming', 'Business', 'Self-Help'
+]
+
+export default function IdeaGenerator() {
+  const [selectedPlatform, setSelectedPlatform] = useState('All Platforms')
+  const [selectedNiche, setSelectedNiche] = useState('Lifestyle')
+  const [customPrompt, setCustomPrompt] = useState('')
+  const [ideas, setIdeas] = useState<ContentIdea[]>([])
+  const [isLoading, setIsLoading] = useState(false)
+  const [freeUsesLeft, setFreeUsesLeft] = useState(3)
+
+  const generateIdeas = async () => {
+    if (freeUsesLeft <= 0) {
+      toast.error('Free uses exhausted! Upgrade to Pro for unlimited ideas.')
+      return
+    }
+
+    setIsLoading(true)
+    
+    // Simulate AI generation with realistic delay
+    await new Promise(resolve => setTimeout(resolve, 2000))
+    
+    // For demo, use sample ideas with some randomization
+    const shuffledIdeas = [...SAMPLE_IDEAS].sort(() => Math.random() - 0.5)
+    const filteredIdeas = selectedPlatform === 'All Platforms' 
+      ? shuffledIdeas 
+      : shuffledIdeas.map(idea => ({ ...idea, platform: selectedPlatform }))
+    
+    setIdeas(filteredIdeas.slice(0, 3))
+    setFreeUsesLeft(prev => prev - 1)
+    setIsLoading(false)
+    
+    toast.success('New viral ideas generated!')
+  }
+
+  const copyToClipboard = (text: string) => {
+    navigator.clipboard.writeText(text)
+    toast.success('Copied to clipboard!')
+  }
+
+  return (
+    <div className="glass rounded-2xl p-8 max-w-4xl mx-auto">
+      <div className="text-center mb-8">
+        <div className="inline-flex items-center space-x-2 bg-pink-500/20 px-4 py-2 rounded-full mb-4">
+          <Sparkles className="h-5 w-5 text-pink-400" />
+          <span className="text-pink-300 font-medium">
+            {freeUsesLeft} Free Generations Left
+          </span>
+        </div>
+      </div>
+
+      {/* Input Section */}
+      <div className="grid md:grid-cols-2 gap-6 mb-8">
+        <div>
+          <label className="block text-white font-medium mb-3">Platform</label>
+          <select
+            value={selectedPlatform}
+            onChange={(e) => setSelectedPlatform(e.target.value)}
+            className="w-full bg-white/10 border border-white/20 rounded-lg px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-pink-500"
+          >
+            {PLATFORMS.map(platform => (
+              <option key={platform} value={platform} className="bg-gray-800">
+                {platform}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div>
+          <label className="block text-white font-medium mb-3">Niche</label>
+          <select
+            value={selectedNiche}
+            onChange={(e) => setSelectedNiche(e.target.value)}
+            className="w-full bg-white/10 border border-white/20 rounded-lg px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-pink-500"
+          >
+            {NICHES.map(niche => (
+              <option key={niche} value={niche} className="bg-gray-800">
+                {niche}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      <div className="mb-8">
+        <label className="block text-white font-medium mb-3">Additional Context (Optional)</label>
+        <textarea
+          value={customPrompt}
+          onChange={(e) => setCustomPrompt(e.target.value)}
+          placeholder="e.g., I want to create content about sustainable living, trending challenges, or specific topics..."
+          className="w-full bg-white/10 border border-white/20 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-pink-500 h-24 resize-none"
+        />
+      </div>
+
+      <div className="text-center mb-8">
+        <button
+          onClick={generateIdeas}
+          disabled={isLoading || freeUsesLeft <= 0}
+          className="bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 disabled:opacity-50 disabled:cursor-not-allowed px-8 py-4 rounded-xl text-white font-semibold text-lg transition-all duration-300 transform hover:scale-105 flex items-center space-x-2 mx-auto"
+        >
+          {isLoading ? (
+            <>
+              <Loader2 className="h-5 w-5 animate-spin" />
+              <span>Generating Ideas...</span>
+            </>
+          ) : (
+            <>
+              <Sparkles className="h-5 w-5" />
+              <span>Generate Viral Ideas</span>
+            </>
+          )}
+        </button>
+      </div>
+
+      {/* Results Section */}
+      <AnimatePresence>
+        {ideas.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -30 }}
+            transition={{ duration: 0.5 }}
+            className="space-y-6"
+          >
+            <h3 className="text-2xl font-bold text-white text-center mb-6">
+              Your Viral Content Ideas
+            </h3>
+            
+            {ideas.map((idea, index) => (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, x: -50 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.5, delay: index * 0.2 }}
+                className="bg-white/5 backdrop-blur-sm rounded-xl p-6 border border-white/10 hover:border-pink-400/30 transition-colors"
+              >
+                <div className="flex flex-col lg:flex-row lg:justify-between lg:items-start gap-4 mb-4">
+                  <div className="flex-1">
+                    <div className="flex items-center space-x-3 mb-2">
+                      <h4 className="text-xl font-bold text-white">{idea.title}</h4>
+                      <span className="bg-pink-500/20 text-pink-300 px-3 py-1 rounded-full text-sm font-medium">
+                        {idea.platform}
+                      </span>
+                    </div>
+                    <p className="text-gray-300 leading-relaxed">{idea.description}</p>
+                  </div>
+                  
+                  <div className="flex items-center space-x-2">
+                    <TrendingUp className="h-5 w-5 text-green-400" />
+                    <span className="text-green-400 font-bold">{idea.viralPotential}%</span>
+                    <span className="text-gray-400 text-sm">Viral Potential</span>
+                  </div>
+                </div>
+
+                <div className="mb-4">
+                  <div className="flex items-center space-x-2 mb-2">
+                    <Hash className="h-4 w-4 text-blue-400" />
+                    <span className="text-white font-medium">Hashtags</span>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {idea.hashtags.map((hashtag, hashIndex) => (
+                      <span
+                        key={hashIndex}
+                        className="bg-blue-500/20 text-blue-300 px-3 py-1 rounded-full text-sm cursor-pointer hover:bg-blue-500/30 transition-colors"
+                        onClick={() => copyToClipboard(hashtag)}
+                      >
+                        {hashtag}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="mb-6">
+                  <div className="flex items-center space-x-2 mb-2">
+                    <MessageCircle className="h-4 w-4 text-purple-400" />
+                    <span className="text-white font-medium">Engagement Tips</span>
+                  </div>
+                  <ul className="space-y-1">
+                    {idea.engagementTips.map((tip, tipIndex) => (
+                      <li key={tipIndex} className="text-gray-300 text-sm flex items-start">
+                        <span className="text-purple-400 mr-2">•</span>
+                        {tip}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="flex items-center justify-between pt-4 border-t border-white/10">
+                  <div className="flex items-center space-x-4">
+                    <button
+                      onClick={() => copyToClipboard(`${idea.title}\n\n${idea.description}\n\n${idea.hashtags.join(' ')}`)}
+                      className="flex items-center space-x-2 text-gray-400 hover:text-white transition-colors"
+                    >
+                      <Copy className="h-4 w-4" />
+                      <span>Copy</span>
+                    </button>
+                    <button className="flex items-center space-x-2 text-gray-400 hover:text-pink-400 transition-colors">
+                      <Heart className="h-4 w-4" />
+                      <span>Save</span>
+                    </button>
+                    <button className="flex items-center space-x-2 text-gray-400 hover:text-blue-400 transition-colors">
+                      <Share2 className="h-4 w-4" />
+                      <span>Share</span>
+                    </button>
+                  </div>
+                </div>
+              </motion.div>
+            ))}
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {freeUsesLeft === 0 && (
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="text-center mt-8 p-6 bg-gradient-to-r from-pink-500/20 to-purple-600/20 rounded-xl border border-pink-500/30"
+        >
+          <h4 className="text-xl font-bold text-white mb-2">Free Limit Reached!</h4>
+          <p className="text-gray-300 mb-4">Upgrade to Pro for unlimited idea generation</p>
+          <button className="bg-gradient-to-r from-pink-500 to-purple-600 px-6 py-3 rounded-lg text-white font-medium hover:from-pink-600 hover:to-purple-700 transition-colors">
+            Upgrade to Pro - $7/month
+          </button>
+        </motion.div>
+      )}
+    </div>
+  )
+}
