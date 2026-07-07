@@ -97,10 +97,12 @@ ${knowledgeContext}
 
     // Generate real AI script
     const completion = await openai.chat.completions.create({
-      model: "gpt-4o-mini",
+      model: "gpt-5",
       messages: [{ role: "user", content: prompt }],
-      temperature: 0.7,
-      max_tokens: 1500
+      // GPT-5: temperature/max_tokens are not supported; reasoning tokens
+      // count toward the completion limit, so leave generous headroom
+      max_completion_tokens: 6000,
+      response_format: { type: "json_object" }
     })
 
     let script;
