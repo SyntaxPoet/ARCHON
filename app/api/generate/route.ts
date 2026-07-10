@@ -13,7 +13,7 @@ export async function POST(request: NextRequest) {
     // Fetch script templates from Archon knowledge base
     let knowledgeContext = '';
     try {
-      const kbResponse = await fetch('http://localhost:3000/api/knowledge', {
+      const kbResponse = await fetch(new URL('/api/knowledge', request.nextUrl.origin), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
